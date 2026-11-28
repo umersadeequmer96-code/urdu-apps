@@ -17,15 +17,17 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Prepare Android project
         run: |
-          mkdir -p www
+          mkdir -p www assets
           if [ "${{ inputs.app }}" = "mcq" ]; then
-            cp mcq.html www/index.html; ID=com.urduapps.mcqmatric; NAME="Matric Inter MCQs"
+            cp mcq_matric_inter.html www/index.html; ID=com.urduapps.mcqmatric; NAME="Matric Inter MCQs"
           else
             cp utility.html www/index.html; ID=com.urduapps.urduutility; NAME="Urdu Utility"
           fi
+          cp icon-${{ inputs.app }}.png assets/icon.png
           npm install
           npx cap init "$NAME" "$ID" --web-dir www
           npx cap add android
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0d9488' --iconBackgroundColorDark '#0d9488'
           npx cap sync android
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
