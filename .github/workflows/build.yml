@@ -5,7 +5,7 @@ on:
       app:
         description: "Kaunsi app banani hai"
         type: choice
-        options: [mcq, utility]
+        options: [mcq, utility, quran]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,14 +18,15 @@ jobs:
       - name: Prepare Android project
         run: |
           mkdir -p www assets
-          if [ "${{ inputs.app }}" = "mcq" ]; then
-            cp mcq_matric_inter.html www/index.html; ID=com.urduapps.mcqmatric; NAME="Matric Inter MCQs"
-          else
-            cp utility.html www/index.html; ID=com.urduapps.urduutility; NAME="Urdu Utility"
-          fi
+          case "${{ inputs.app }}" in
+            mcq) cp mcq_matric_inter.html www/index.html; ID=com.urduapps.mcqmatric; NAME="Matric Inter MCQs";;
+            utility) cp utility.html www/index.html; ID=com.urduapps.urduutility; NAME="Urdu Utility";;
+            quran) cp quran.html www/index.html; ID=com.urduapps.quranreader; NAME="Quran Reader";;
+          esac
           cp icon-${{ inputs.app }}.png assets/icon.png
           npm install
           npx cap init "$NAME" "$ID" --web-dir www
+          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins={CapacitorHttp:{enabled:true}};require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
           npx cap add android
           npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0d9488' --iconBackgroundColorDark '#0d9488'
           npx cap sync android
