@@ -5,7 +5,7 @@
 h1{font-size:22px;text-align:center;margin:6px 0}.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
 button{font:inherit;width:100%;padding:8px 12px;margin:5px 0;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-align:start;cursor:pointer}
 button.p{background:var(--pr);color:#fff;border:0;text-align:center}button.ok{background:var(--ok);color:#fff}button.no{background:var(--no);color:#fff}
-.s{display:grid;grid-template-columns:1fr 1fr;gap:8px}.s button{text-align:center}.m{font-size:14px;opacity:.75;text-align:center}.q{font-size:19px}</style></head><body>
+.s{display:grid;grid-template-columns:1fr 1fr;gap:8px}.s button{text-align:center}.m{font-size:14px;opacity:.75;text-align:center}.q{font-size:19px}input{font:inherit;width:100%;padding:8px 12px;margin:6px 0;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}button:disabled{opacity:.4}</style></head><body>
 <h1>📚 میٹرک / انٹر MCQs</h1><div id="a"></div>
 <script>
 const SUB=['طبیعیات','کیمیا','حیاتیات','ریاضی','English','مطالعہ پاکستان / اسلامیات'];
@@ -16,13 +16,32 @@ const Q=[[0,'قوت کی SI اکائی کیا ہے؟',['نیوٹن','جول','و
 [3,'12 × 12 = ؟',['144','124','122','132'],0],[3,'مثلث کے تینوں زاویوں کا مجموعہ؟',['180°','90°','360°','270°'],0],[3,'√144 = ؟',['12','14','16','11'],0],[3,'(a+b)² = ؟',['a²+2ab+b²','a²+b²','a²-2ab+b²','2a+2b'],0],[3,'π کی تقریباً قیمت؟',['3.14','2.14','4.13','3.41'],0],
 [4,'Plural of "child" is ...',['children','childs','childes','childrens'],0],[4,'Synonym of "big" is ...',['large','tiny','weak','slow'],0],[4,'Antonym of "hot" is ...',['cold','warm','heat','boil'],0],[4,'Past tense of "go" is ...',['went','gone','goed','going'],0],[4,'She ___ a book every day.',['reads','read','reading','readed'],0],
 [5,'پاکستان کب بنا؟',['14 اگست 1947','23 مارچ 1940','25 دسمبر 1876','6 ستمبر 1965'],0],[5,'قراردادِ پاکستان کس سال منظور ہوئی؟',['1940','1930','1947','1956'],0],[5,'پاکستان کا دارالحکومت کون سا ہے؟',['اسلام آباد','کراچی','لاہور','پشاور'],0],[5,'اسلام کے ارکان کتنے ہیں؟',['5','4','6','7'],0],[5,'قرآن پاک میں سورتوں کی تعداد؟',['114','110','120','99'],0],[5,'رمضان اسلامی سال کا کون سا مہینہ ہے؟',['نواں','آٹھواں','دسواں','پہلا'],0]];
-const A=document.getElementById('a');let best={};try{best=JSON.parse(localStorage.getItem('best')||'{}')}catch(e){}
+const A=document.getElementById('a');let st={};try{st=JSON.parse(localStorage.getItem('st')||'{}')}catch(e){}
+st.best=st.best||{};st.bm=st.bm||[];st.wr=st.wr||[];const sv=()=>{try{localStorage.setItem('st',JSON.stringify(st))}catch(e){}};
 const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-function home(){A.innerHTML='<p class="m">ٹیسٹ میں سوالات:</p><div class="s" style="grid-template-columns:repeat(4,1fr)">'+[10,20,50,999].map(n=>`<button class="${LEN==n?'p':''}" onclick="LEN=${n};home()">${n==999?'سب':n}</button>`).join('')+'</div><p class="m">مضمون چنیں اور ٹیسٹ شروع کریں</p><div class="s">'+SUB.map((s,i)=>`<button onclick="go(${i})">${s}<br><span class="m">${Q.filter(q=>q[0]==i).length} سوال | بہترین: ${best[i]??'-'}</span></button>`).join('')+'</div><button class="p" onclick="go(-1)">🎲 تمام مضامین کا مکس ٹیسٹ</button>'}
-let L,n,sc,LEN=999;function go(i){L=sh(Q.filter(q=>i<0||q[0]==i)).slice(0,i<0?Math.min(LEN,20):LEN);L.sub=i;n=0;sc=0;show()}
-function show(){if(n>=L.length){const k=L.sub;try{if((best[k]??-1)<sc){best[k]=sc;localStorage.setItem('best',JSON.stringify(best))}}catch(e){}A.innerHTML=`<div class="c"><h1>نتیجہ: ${sc} / ${L.length}</h1></div><button class="p" onclick="home()">واپس</button>`;return}
-const q=L[n],o=sh(q[2].map((t,i)=>[t,i]));A.innerHTML=`<p class="m">سوال ${n+1} / ${L.length} | سکور ${sc}</p><div class="c q">${q[1]}</div>`+o.map(x=>`<button data-i="${x[1]}" onclick="pk(this,${q[3]})">${x[0]}</button>`).join('')}
-function pk(b,c){const r=+b.dataset.i==c;if(r)sc++;document.querySelectorAll('button[data-i]').forEach(x=>{x.disabled=true;if(+x.dataset.i==c)x.className='ok'});if(!r)b.className='no';A.insertAdjacentHTML('beforeend','<button class="p" onclick="n++;show()">اگلا ←</button>')}
+const cnt=i=>Q.filter(q=>q[0]==i).length,ids=i=>Q.map((q,k)=>k).filter(k=>i<0||Q[k][0]==i);
+let cur={v:'home',d:0},LL=[];
+function nav(s){s.d=(cur.d||0)+1;history.pushState(s,'');render(s)}
+function rep(s){history.replaceState(s,'');render(s)}
+window.onpopstate=e=>render(e.state||{v:'home',d:0});
+function goHome(){if(cur.d>0)history.go(-cur.d);else render({v:'home',d:0})}
+function render(s){cur=s;window.scrollTo(0,0);({home:vHome,sub:vSub,list:vList,one:vOne,test:vTest,res:vRes,saved:vSaved})[s.v](s)}
+const bar=()=>'<div class="s"><button onclick="history.back()">← واپس</button><button onclick="goHome()">🏠 ہوم</button></div>';
+function vHome(){A.innerHTML=`<h1>📚 میٹرک / انٹر MCQs</h1><p class="m">کل سوالات: ${Q.length}</p><div class="s">${SUB.map((x,i)=>`<button onclick="nav({v:'sub',i:${i}})">${x}<br><span class="m">${cnt(i)} سوال</span></button>`).join('')}</div><button class="p" onclick="startT(-1,20)">🎲 مکس ٹیسٹ (20 سوال)</button><button onclick="nav({v:'list',i:-1})">📋 تمام سوالات کی فہرست</button><div class="s"><button onclick="nav({v:'saved',k:'bm'})">⭐ محفوظ (${st.bm.length})</button><button onclick="nav({v:'saved',k:'wr'})">❌ غلط جوابات (${st.wr.length})</button></div>`}
+function vSub(s){const i=s.i;A.innerHTML=bar()+`<h1>${SUB[i]}</h1><p class="m">${cnt(i)} سوال | بہترین: ${st.best[i]!=null?st.best[i]+'%':'-'}</p><button class="p" onclick="startT(${i},999)">▶ تمام ${cnt(i)} سوالات کا ٹیسٹ</button><div class="s">${[10,20,50].map(n=>`<button onclick="startT(${i},${n})">${n} سوال کا ٹیسٹ</button>`).join('')}</div><button onclick="nav({v:'list',i:${i}})">📋 سوالات کی فہرست (جو سوال چاہیں چنیں)</button>`}
+function vList(s){LL=ids(s.i);A.innerHTML=bar()+`<h1>${s.i<0?'تمام سوالات':SUB[s.i]} (${LL.length})</h1><input id="q" placeholder="🔍 سوال تلاش کریں" oninput="fl()"><div id="ls"></div>`;fl()}
+function fl(){const t=((document.getElementById('q')||{}).value||'').trim();document.getElementById('ls').innerHTML=LL.map((k,j)=>[k,j]).filter(x=>!t||Q[x[0]][1].includes(t)).map(x=>`<button onclick="nav({v:'one',ids:[${LL}],p:${x[1]}})">${x[1]+1}. ${Q[x[0]][1]} ${st.bm.includes(x[0])?'⭐':''}</button>`).join('')}
+function vSaved(s){LL=st[s.k].slice();A.innerHTML=bar()+`<h1>${s.k=='bm'?'⭐ محفوظ سوالات':'❌ غلط جوابات'} (${LL.length})</h1>`+(LL.length?`<div id="ls"></div><button onclick="st[cur.k]=[];sv();render(cur)">🗑 فہرست صاف کریں</button>`:'<p class="m">ابھی کوئی سوال نہیں</p>');if(LL.length)fl()}
+function vOne(s){const k=s.ids[s.p],q=Q[k];A.innerHTML=bar()+`<p class="m">سوال ${s.p+1} / ${s.ids.length}</p><div class="c q">${q[1]}</div>`+q[2].map((t,i)=>`<button data-i="${i}" onclick="ans(this,${q[3]},${k})">${t}</button>`).join('')+`<div class="s"><button ${s.p?'':'disabled'} onclick="go1(-1)">← پچھلا</button><button ${s.p<s.ids.length-1?'':'disabled'} onclick="go1(1)">اگلا →</button></div><button onclick="bm(${k})">${st.bm.includes(k)?'⭐ محفوظ ہے (ہٹائیں)':'☆ محفوظ کریں'}</button>`}
+function go1(d){rep(Object.assign({},cur,{p:cur.p+d}))}
+function bm(k){st.bm=st.bm.includes(k)?st.bm.filter(x=>x!=k):st.bm.concat(k);sv();render(cur)}
+function mark(b,c){document.querySelectorAll('button[data-i]').forEach(x=>{x.disabled=true;if(+x.dataset.i==c)x.className='ok'});if(+b.dataset.i!=c)b.className='no'}
+function ans(b,c,k){const r=+b.dataset.i==c;mark(b,c);if(r)st.wr=st.wr.filter(x=>x!=k);else if(!st.wr.includes(k))st.wr.push(k);sv()}
+function startT(i,n){nav({v:'test',ids:sh(ids(i)).slice(0,n),p:0,sc:0,w:[],i:i,n:n})}
+function vTest(s){const k=s.ids[s.p],q=Q[k],o=sh(q[2].map((t,i)=>[t,i]));A.innerHTML=bar()+`<p class="m">سوال ${s.p+1} / ${s.ids.length} | سکور ${s.sc}</p><div class="c q">${q[1]}</div>`+o.map(x=>`<button data-i="${x[1]}" onclick="pk(this,${q[3]},${k})">${x[0]}</button>`).join('')}
+function pk(b,c,k){const r=+b.dataset.i==c;mark(b,c);if(r){cur.sc++;st.wr=st.wr.filter(x=>x!=k)}else{cur.w.push(k);if(!st.wr.includes(k))st.wr.push(k)}sv();A.insertAdjacentHTML('beforeend',`<button class="p" onclick="nx()">${cur.p+1<cur.ids.length?'اگلا ←':'نتیجہ دیکھیں'}</button>`)}
+function nx(){const s=Object.assign({},cur,{p:cur.p+1});if(s.p>=s.ids.length){s.v='res';const pc=Math.round(s.sc*100/s.ids.length);if((st.best[s.i]??-1)<pc){st.best[s.i]=pc;sv()}}rep(s)}
+function vRes(s){const t=s.ids.length;A.innerHTML=`<div class="c"><h1>نتیجہ: ${s.sc} / ${t}</h1><p class="m" style="font-size:20px">${Math.round(s.sc*100/t)}%</p></div>`+(s.w.length?`<button onclick="nav({v:'one',ids:[${s.w}],p:0})">❌ غلط جوابات دیکھیں (${s.w.length})</button>`:'')+`<button class="p" onclick="startT(${s.i},${s.n})">🔁 دوبارہ ٹیسٹ</button><button onclick="goHome()">🏠 ہوم</button>`}
 const P=(s,t)=>t.trim().split('\n').map(l=>{const a=l.trim().split('|');return[s,a[0],a.slice(1),0]});
 Q.push(...P(0,`توانائی کی SI اکائی کیا ہے؟|جول|واٹ|نیوٹن|ہرٹز
 طاقت (Power) کی SI اکائی؟|واٹ|جول|نیوٹن|پاسکل
@@ -210,5 +229,5 @@ Q.push(...P(5,`مینارِ پاکستان کہاں ہے؟|لاہور|کراچی
 ہجری سال کا پہلا مہینہ؟|محرم|رمضان|رجب|شوال
 عید الفطر کس مہینے کے بعد آتی ہے؟|رمضان|شعبان|ذوالحجہ|محرم
 خلفائے راشدین میں پہلے خلیفہ؟|حضرت ابوبکر صدیقؓ|حضرت عمرؓ|حضرت عثمانؓ|حضرت علیؓ`));
-home();
+history.replaceState({v:'home',d:0},'');render({v:'home',d:0});
 </script></body></html>
